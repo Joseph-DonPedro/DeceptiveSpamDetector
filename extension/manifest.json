@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "AI Review Guardian",
+  "version": "1.0",
+  "description": "Scans and flags text for AI generation and Deceptive Fake human reviews.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

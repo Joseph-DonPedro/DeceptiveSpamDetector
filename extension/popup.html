@@ -1,0 +1,259 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <style>
+      body {
+        width: 250px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 16px;
+        background-color: #141614;
+        color: #ffffff;
+        box-sizing: border-box;
+      }
+      
+      /* Header Section */
+      .header {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .header h1 {
+        font-size: 20px;
+        font-weight: 500;
+        margin: 0 0 4px 0;
+        color: #ffffff;
+        letter-spacing: 0.3px;
+      }
+      .header p {
+        font-size: 11px;
+        color: #888d88;
+        margin: 0;
+        letter-spacing: 0.2px;
+      }
+
+      /* Target URL container */
+      .url-preview {
+        font-size: 10px;
+        color: #64748b;
+        background-color: #1c1e1c;
+        padding: 6px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        border: 1px solid #282a28;
+      }
+
+      /* Operational Action Trigger */
+      #analyze-btn {
+        width: 100%;
+        background-color: #1e3a1e;
+        color: #4ade80;
+        border: 1px solid #2e7d32;
+        padding: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-bottom: 12px;
+      }
+      #analyze-btn:hover {
+        background-color: #2e7d32;
+        color: #ffffff;
+      }
+      
+      #status-display {
+        font-size: 11px;
+        color: #a3a3a3;
+        text-align: center;
+        margin-bottom: 8px;
+        line-height: 1.4;
+      }
+
+      #result-section {
+        display: none;
+      }
+
+      /* Circular Trust Ring Engine */
+      .gauge-box {
+        position: relative;
+        width: 110px;
+        height: 110px;
+        margin: 0 auto 12px auto;
+      }
+      .gauge-svg {
+        transform: rotate(-90deg);
+        width: 100%;
+        height: 100%;
+      }
+      .gauge-track {
+        fill: none;
+        stroke: #1c241c;
+        stroke-width: 8;
+      }
+      .gauge-fill {
+        fill: none;
+        stroke: #22c55e;
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-dasharray: 283;
+        stroke-dashoffset: 283; /* Handled by JS */
+        transition: stroke-dashoffset 0.8s ease-out, stroke 0.3s ease;
+      }
+      .gauge-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+      }
+      .gauge-label {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #22c55e;
+        letter-spacing: 0.5px;
+        margin-bottom: -2px;
+      }
+      .gauge-value {
+        font-size: 24px;
+        font-weight: 600;
+        color: #ffffff;
+      }
+
+      .sub-title {
+        text-align: center;
+        font-size: 13px;
+        color: #cccccc;
+        margin: 0 0 20px 0;
+      }
+
+      /* Metric Horizontal Progress Rows */
+      .metric-row {
+        margin-bottom: 14px;
+      }
+      .metric-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #e0e0e0;
+        margin-bottom: 6px;
+      }
+      .metric-bar-bg {
+        width: 100%;
+        height: 6px;
+        background-color: #242624;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .metric-bar-fill {
+        height: 100%;
+        width: 0%; /* Dynamic adjustment */
+        border-radius: 3px;
+        transition: width 0.6s ease-out;
+      }
+
+      /* Color States to match image_db33df.png */
+      .c-genuine { color: #4ade80; }
+      .bg-genuine { background-color: #38a169; }
+      
+      .c-fake { color: #dd6b20; }
+      .bg-fake { background-color: #dd6b20; }
+      
+      .c-bot { color: #e53e3e; }
+      .bg-bot { background-color: #e53e3e; }
+
+      /* Bottom Status Strip Frame */
+      .status-strip {
+        background-color: #111cf011; /* fallback tinted color base */
+        border-left: 4px solid #22c55e;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: #e0e0e0;
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+      }
+      .status-strip span {
+        margin-left: 4px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="header">
+      <h1>Review Scanner</h1>
+      <p>Fake & AI Review Detection</p>
+    </div>
+
+    <div id="text-container" class="url-preview">Locating active shopping page...</div>
+    
+    <button id="analyze-btn">Deploy AI Scraper & Audit</button>
+    <div id="status-display"></div>
+
+    <!-- Dynamic Scan Results View -->
+    <div id="result-section">
+      
+      <!-- Circular Ring Indicator -->
+      <div class="gauge-box">
+        <svg class="gauge-svg" viewBox="0 0 100 100">
+          <circle class="gauge-track" cx="50" cy="50" r="45"></circle>
+          <circle id="trust-ring" class="gauge-fill" cx="50" cy="50" r="45"></circle>
+        </svg>
+        <div class="gauge-center">
+          <div id="trust-label" class="gauge-label">SAFE</div>
+          <div id="trust-value" class="gauge-value">0%</div>
+        </div>
+      </div>
+      
+      <div class="sub-title">Overall Review Trust Score</div>
+
+      <!-- Human Genuine Vector Row -->
+      <div class="metric-row">
+        <div class="metric-header">
+          <span>Human Genuine</span>
+          <span id="txt-genuine" class="c-genuine">0%</span>
+        </div>
+        <div class="metric-bar-bg">
+          <div id="bar-genuine" class="metric-bar-fill bg-genuine"></div>
+        </div>
+      </div>
+
+      <!-- Human Fake Vector Row -->
+      <div class="metric-row">
+        <div class="metric-header">
+          <span>Human Fake</span>
+          <span id="txt-fake" class="c-fake">0%</span>
+        </div>
+        <div class="metric-bar-bg">
+          <div id="bar-fake" class="metric-bar-fill bg-fake"></div>
+        </div>
+      </div>
+
+      <!-- Bot Generated Vector Row -->
+      <div class="metric-row">
+        <div class="metric-header">
+          <span>Bot Generated</span>
+          <span id="txt-bot" class="c-bot">0%</span>
+        </div>
+        <div class="metric-bar-bg">
+          <div id="bar-bot" class="metric-bar-fill bg-bot"></div>
+        </div>
+      </div>
+
+      <!-- Diagnostic Verdict Strip Card -->
+      <div id="verdict-card" class="status-strip">
+        Status <span id="verdict-lbl" style="color: #22c55e; margin-left:6px;">SAFE</span>
+      </div>
+
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+  </html> 
